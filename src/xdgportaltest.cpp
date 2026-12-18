@@ -24,6 +24,7 @@
 #include <QSystemTrayIcon>
 #include <QTemporaryFile>
 #include <QWindow>
+#include <QtEnvironmentVariables>
 
 #include <KIO/OpenUrlJob>
 #include <KNotification>
@@ -230,6 +231,10 @@ XdgPortalTest::XdgPortalTest(QWidget *parent, Qt::WindowFlags f)
     connect(m_shortcuts, &OrgFreedesktopPortalGlobalShortcutsInterface::Activated, this, [this] (const QDBusObjectPath &session_handle, const QString &shortcut_id, qulonglong timestamp, const QVariantMap &options) {
         qDebug() << "activated" << session_handle.path() << shortcut_id << timestamp << options;
         m_mainWindow->shortcutState->setText(QStringLiteral("Active!"));
+        if (options.contains("activation_token"_L1)) {
+            qputenv("XDG_ACTIVATION_TOKEN", options.value("activation_token"_L1).value<QString>().toLatin1());
+            activateWindow();
+        }
     });
     connect(m_shortcuts, &OrgFreedesktopPortalGlobalShortcutsInterface::Deactivated, this, [this] {
         m_mainWindow->shortcutState->setText(QStringLiteral("Deactivated!"));
